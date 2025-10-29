@@ -1,0 +1,42 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>SignalR Time Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+</head>
+<body>
+    <h1>SignalR Time Test</h1>
+    <p>Current Time: <span id="time"></span></p>
+
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("https://localhost:7273/timeHub") // Use HTTPS URL from launchSettings.json
+            .withAutomaticReconnect()
+            .configureLogging(signalR.LogLevel.Information) // Enable detailed logging
+            .build();
+
+        connection.on("ReceiveTime", (time) => {
+            console.log("Received time:", time);
+            document.getElementById("time").innerText = time;
+        });
+
+        connection.start()
+            .then(() => console.log("Connected to SignalR"))
+            .catch(err => console.error("Error connecting to SignalR:", err));
+
+        // Log connection state changes
+        connection.onclose((error) => {
+            console.log("Connection closed:", error || "No error");
+        });
+
+        // Log reconnection attempts
+        connection.onreconnecting((error) => {
+            console.log("Reconnecting:", error || "No error");
+        });
+
+        connection.onreconnected((connectionId) => {
+            console.log("Reconnected with connection ID:", connectionId);
+        });
+    </script>
+</body>
+</html>
